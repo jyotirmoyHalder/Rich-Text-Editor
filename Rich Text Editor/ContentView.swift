@@ -46,6 +46,16 @@ struct ContentView: View {
     )
     @State private var selection = AttributedTextSelection()
     @State private var selectedFont: AppFont = .body
+    
+    let foregroundColors: [Color] = [.black, .red, .blue, .green, .purple]
+    let backgroundColor: [Color] = [
+        .white,
+        .gray.opacity(0.2),
+        .yellow.opacity(0.3),
+        .mint.opacity(0.3),
+        .cyan.opacity(0.3),
+        .orange.opacity(0.3)
+    ]
     var body: some View {
         VStack {
             // Text Editor
@@ -54,6 +64,35 @@ struct ContentView: View {
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(Color.secondary.opacity(0.3))
                 }
+            HStack {
+                // Color Picker - Foreground and Background
+                VStack(alignment: .leading) {
+                    // Foreground Color Picker
+                    ColorPickerRow(
+                        title: "Text Color",
+                        colors: foregroundColors) { color in
+                            text
+                                .transformAttributes(in: &selection) { container in
+                                    container
+                                        .foregroundColor = color
+                                }
+                        }
+                    
+                    
+                    // Background Color Picker
+                    ColorPickerRow(
+                        title: "Background",
+                        colors: backgroundColor) { color in
+                            
+                        }
+                }
+                Spacer()
+                // TODO: Implement bold and italic
+                VStack(alignment: .leading) {
+                    Text("BOLD")
+                    Text("Italic")
+                }
+            }
             
             // Text Alignment
             HStack {
@@ -89,30 +128,32 @@ struct ContentView: View {
             }
             
             // Selecting Fonts
-            VStack {
-                HStack {
-                    let fonts: [Font] = [.largeTitle, .title, .body, .headline, .subheadline, .caption]
-                    ForEach(fonts, id: \.self) { font in
-                        Button("Aa") {
-                            text
-                                .transformAttributes(in: &selection) { container in
-                                    container
-                                        .font = font
-                                }
+            HStack {
+                VStack(spacing: -1) {
+                    HStack {
+                        let fonts: [Font] = [.largeTitle, .title, .body, .headline, .subheadline, .caption]
+                        ForEach(fonts, id: \.self) { font in
+                            Button("Aa") {
+                                text
+                                    .transformAttributes(in: &selection) { container in
+                                        container
+                                            .font = font
+                                    }
+                            }
+                            .font(font)
                         }
-                        .font(font)
                     }
-                }
-                Picker("Font", selection: $selectedFont) {
-                    ForEach(AppFont.allCases, id: \.self) { font in
-                        Text(font.name)
-                            .tag(font)
+                    Picker("Font", selection: $selectedFont) {
+                        ForEach(AppFont.allCases, id: \.self) { font in
+                            Text(font.name)
+                                .tag(font)
+                        }
                     }
-                }
-                .onChange(of: selectedFont) { _, _ in
-                    text.transformAttributes(in: &selection) { container in
+                    .onChange(of: selectedFont) { _, _ in
+                        text.transformAttributes(in: &selection) { container in
                             container.font = selectedFont.font
                         }
+                    }
                 }
             }
         }
