@@ -7,6 +7,34 @@
 
 import SwiftUI
 
+enum AppFont: CaseIterable {
+    case largeTitle
+    case title
+    case title2
+    case headline
+    case body
+
+    var font: Font {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title
+        case .title2: return .title2
+        case .headline: return .headline
+        case .body: return .body
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .largeTitle: return "Large Title"
+        case .title: return "Title"
+        case .title2: return "Title 2"
+        case .headline: return "Headline"
+        case .body: return "Body"
+        }
+    }
+}
+
 struct ContentView: View {
     @State private var text = AttributedString(
         """
@@ -17,6 +45,7 @@ struct ContentView: View {
         """
     )
     @State private var selection = AttributedTextSelection()
+    @State private var selectedFont: AppFont = .body
     var body: some View {
         VStack {
             // Text Editor
@@ -57,6 +86,34 @@ struct ContentView: View {
                                     .alignment = .right
                             }
                     }
+            }
+            
+            // Selecting Fonts
+            VStack {
+                HStack {
+                    let fonts: [Font] = [.largeTitle, .title, .body, .headline, .subheadline, .caption]
+                    ForEach(fonts, id: \.self) { font in
+                        Button("Aa") {
+                            text
+                                .transformAttributes(in: &selection) { container in
+                                    container
+                                        .font = font
+                                }
+                        }
+                        .font(font)
+                    }
+                }
+                Picker("Font", selection: $selectedFont) {
+                    ForEach(AppFont.allCases, id: \.self) { font in
+                        Text(font.name)
+                            .tag(font)
+                    }
+                }
+                .onChange(of: selectedFont) { _, _ in
+                    text.transformAttributes(in: &selection) { container in
+                            container.font = selectedFont.font
+                        }
+                }
             }
         }
         .padding()
