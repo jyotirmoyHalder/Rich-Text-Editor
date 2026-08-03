@@ -8,12 +8,56 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var text = AttributedString(
+        """
+        Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.
+            
+        'Try to be a rainbow in someone's cloud'
+            Maybe Angelou
+        """
+    )
+    @State private var selection = AttributedTextSelection()
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            // Text Editor
+            TextEditor(text: $text, selection: $selection)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.secondary.opacity(0.3))
+                }
+            
+            // Text Alignment
+            HStack {
+                Button(
+                    "",
+                    systemImage: "text.alignleft") {
+                        text
+                            .transformAttributes(in: &selection) { container in
+                                container
+                                    .alignment = .left
+                            }
+                    }
+                
+                Button(
+                    "",
+                    systemImage: "text.aligncenter") {
+                        text
+                            .transformAttributes(in: &selection) { container in
+                                container
+                                    .alignment = .center
+                            }
+                    }
+                
+                Button(
+                    "",
+                    systemImage: "text.alignright") {
+                        text
+                            .transformAttributes(in: &selection) { container in
+                                container
+                                    .alignment = .right
+                            }
+                    }
+            }
         }
         .padding()
     }
